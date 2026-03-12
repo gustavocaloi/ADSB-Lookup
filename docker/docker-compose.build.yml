@@ -1,0 +1,9 @@
+services:
+  adsb-lookup:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: adsb-lookup
+    ports:
+      - "80:80"
+    restart: unless-stopped

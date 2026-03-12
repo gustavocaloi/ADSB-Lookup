@@ -1,0 +1,6 @@
+services:
+  adsb-lookup:
+    container_name: adsb-lookup
+    image: lcaloi/adsb-lookup:latest
+    ports:
+      - "80:80"

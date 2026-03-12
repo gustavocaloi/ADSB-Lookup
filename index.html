@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADS-B Lookup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <h1>ADS-B Lookup</h1>
+        <p>Pesquise por HEX (ICAO) ou CALLSIGN e consulte dados de voo em tempo real.</p>
+      </section>
+
+      <form id="search-form" class="search-box">
+        <label for="query">HEX ou CALLSIGN</label>
+        <div class="search-row">
+          <input
+            id="query"
+            name="query"
+            type="text"
+            placeholder="Ex.: E495D0 ou AZU4820"
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Pesquisar</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" aria-live="polite"></p>
+
+      <section class="results-grid">
+        <article>
+          <h2>Tabela HEX (<span id="hex-total">0</span>)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>HEX</th>
+                <th>REGISTRATION</th>
+              </tr>
+            </thead>
+            <tbody id="hex-table-body">
+              <tr>
+                <td class="empty" colspan="2">Nenhum resultado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article>
+          <h2>Tabela CALLSIGN (<span id="callsign-total">0</span>)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>CALLSIGN</th>
+              </tr>
+            </thead>
+            <tbody id="callsign-table-body">
+              <tr>
+                <td class="empty">Nenhum resultado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article>
+          <h2>Tabela ANAC (<span id="anac-total">0</span>)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ANAC</th>
+              </tr>
+            </thead>
+            <tbody id="anac-table-body">
+              <tr>
+                <td class="empty">Clique em um HEX ou CALLSIGN para carregar.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+
+    <div id="anac-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="anac-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="anac-modal-title">Detalhes ANAC</h3>
+          <button id="anac-modal-close" type="button" class="modal-close" aria-label="Fechar">Fechar</button>
+        </div>
+        <div class="modal-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Campo</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody id="anac-modal-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
