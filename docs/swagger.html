@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swagger UI - ADS-B Lookup</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"
+    />
+    <style>
+      body { margin: 0; }
+      #swagger-ui { max-width: 1200px; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <div id="swagger-error" style="display: none; margin: 12px auto; max-width: 1200px; color: #b91c1c; font-family: Arial, sans-serif;"></div>
+    <div id="swagger-ui"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+    <script>
+      async function initializeSwagger() {
+        const candidates = [
+          new URL('openapi.json', window.location.href).toString(),
+          '/docs/openapi.json',
+        ];
+
+        const errorBox = document.getElementById('swagger-error');
+        const uiOptions = {
+          dom_id: '#swagger-ui',
+          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+          layout: 'BaseLayout',
+        };
+
+        if (window.location.protocol === 'file:') {
+          errorBox.style.display = 'block';
+          errorBox.textContent = 'Não foi possível carregar o Swagger via file://. Abra este arquivo pelo servidor local (ex: python3 -m http.server 8081) e acesse http://localhost:8081/docs/swagger.html.';
+          return;
+        }
+
+        let lastError = '';
+        for (const specUrl of candidates) {
+          try {
+            const response = await fetch(specUrl);
+            if (!response.ok) {
+              lastError = `${specUrl} -> HTTP ${response.status}`;
+              continue;
+            }
+            const data = await response.json();
+            if (data) {
+              window.ui = SwaggerUIBundle({ ...uiOptions, spec: data });
+              return;
+            }
+          } catch (error) {
+            lastError = `${specUrl} -> ${error.message}`;
+          }
+        }
+
+        if (!window.ui) {
+          errorBox.style.display = 'block';
+          errorBox.textContent = `Falha ao carregar openapi.json. Último erro: ${lastError || 'erro de rede.'}`;
+          window.ui = SwaggerUIBundle({
+            ...uiOptions,
+            url: candidates[0],
+          });
+        }
+      }
+
+      window.onload = function () {
+        initializeSwagger();
+      };
+    </script>
+  </body>
+</html>

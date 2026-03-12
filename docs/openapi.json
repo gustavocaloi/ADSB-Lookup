@@ -1,0 +1,166 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ADSB Lookup API (OIOT)",
+    "version": "1.0.0",
+    "description": "Documentação dos endpoints consumidos pelo frontend ADS-B Lookup."
+  },
+  "servers": [
+    {
+      "url": "https://api.oiot.com.br/flight"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Aircraft",
+      "description": "Consulta de dados de aeronaves"
+    },
+    {
+      "name": "Anac",
+      "description": "Detalhamento de dados ANAC"
+    }
+  ],
+  "paths": {
+    "/aircraft/": {
+      "get": {
+        "tags": ["Aircraft"],
+        "summary": "Busca de aeronave por HEX ou CALLSIGN",
+        "description": "Retorna uma lista de registros compatíveis com o termo informado.",
+        "parameters": [
+          {
+            "name": "aircraft",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Texto para busca: HEX/ICAO ou CALLSIGN."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista retornada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AircraftItem"
+                  }
+                },
+                "examples": {
+                  "exemplo": {
+                    "value": [
+                      {
+                        "hex": "E495D0",
+                        "registration": "PP-ABC",
+                        "nmoperador": "EXEMPLO AIR",
+                        "flight": "AZU123",
+                        "callsigns": ["AZU123"]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro inválido ou ausente."
+          },
+          "500": {
+            "description": "Erro interno no serviço."
+          }
+        }
+      }
+    },
+    "/anac/": {
+      "get": {
+        "tags": ["Anac"],
+        "summary": "Consulta detalhamento ANAC por ICAO",
+        "description": "Retorna registros ANAC para o ICAO informado.",
+        "parameters": [
+          {
+            "name": "icao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Código ICAO/HEX em maiúsculas ou minúsculas."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes ANAC retornados com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnacItem"
+                  }
+                },
+                "examples": {
+                  "exemplo": {
+                    "value": [
+                      {
+                        "icao": "E495D0",
+                        "cdtipoicao": "A320",
+                        "dsmodelo": "AIRBUS A320",
+                        "nmfabricante": "Airbus",
+                        "nmoperador": "EXEMPLO AIR",
+                        "registration": "PP-ABC"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro icao ausente ou inválido."
+          },
+          "404": {
+            "description": "Registro não encontrado."
+          },
+          "500": {
+            "description": "Erro interno no serviço."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AircraftItem": {
+        "type": "object",
+        "properties": {
+          "hex": { "type": "string", "example": "E495D0" },
+          "registration": { "type": "string", "example": "PP-ABC" },
+          "nmoperador": { "type": "string", "nullable": true },
+          "callsign": { "type": "string", "nullable": true },
+          "flight": { "type": "string", "nullable": true },
+          "callsigns": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "AnacItem": {
+        "type": "object",
+        "properties": {
+          "icao": { "type": "string", "example": "E495D0" },
+          "hex": { "type": "string", "nullable": true },
+          "registration": { "type": "string", "nullable": true },
+          "cdtipoicao": { "type": "string", "nullable": true },
+          "dsmodelo": { "type": "string", "nullable": true },
+          "nmfabricante": { "type": "string", "nullable": true },
+          "nmoperador": { "type": "string", "nullable": true },
+          "callsign": { "type": "string", "nullable": true },
+          "flight": { "type": "string", "nullable": true }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

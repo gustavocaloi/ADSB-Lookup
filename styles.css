@@ -25,6 +25,88 @@ body {
   padding: 48px 0 72px;
 }
 
+.app-footer {
+  margin-top: 24px;
+  display: flex;
+  width: 100% !important;
+  justify-content: flex-end !important;
+  gap: 14px;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+  align-items: center;
+  text-align: right;
+  position: relative;
+  left: 0;
+  right: 0;
+  padding-top: 12px;
+  padding-bottom: 8px;
+  margin-top: 36px;
+}
+
+.app-footer__github {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  flex: 0 0 34px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #ffffff !important;
+  opacity: 0.9;
+  text-decoration: none;
+  transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.app-footer__github:link,
+.app-footer__github:visited {
+  color: #ffffff !important;
+}
+
+.app-footer__github:hover,
+.app-footer__github:focus-visible {
+  opacity: 1;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.app-footer__github:focus-visible {
+  outline: 2px solid rgba(130, 190, 255, 0.35);
+  outline-offset: 2px;
+}
+
+.app-footer__icon {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  fill: currentColor;
+  flex: 0 0 auto;
+}
+
+.app-footer__icon--dark {
+  fill: #ffffff !important;
+}
+
+.app-footer__icon--img {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  display: block;
+  object-fit: contain;
+  filter: none;
+  flex: 0 0 auto;
+}
+
 .hero h1 {
   margin: 0;
   font-size: clamp(2rem, 4vw, 3rem);

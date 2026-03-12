@@ -17,6 +17,25 @@ const state = {
   anacRows: [],
 };
 
+function trackEvent(name, params = {}) {
+  if (typeof window?.gtag !== 'function') {
+    return;
+  }
+
+  window.gtag('event', name, {
+    event_category: 'adsb_lookup',
+    ...params,
+  });
+}
+
+function getQueryType(value) {
+  const normalized = String(value || '').trim().toUpperCase();
+  if (!normalized) {
+    return 'vazio';
+  }
+  return /^[A-F0-9]{6}$/.test(normalized) ? 'hex' : 'callsign';
+}
+
 function uniq(values) {
   return [...new Set(values)];
 }
@@ -254,13 +273,28 @@ async function fetchAnacDetailsByIcao(icao) {
   }
 
   const endpoint = `https://api.oiot.com.br/flight/anac/?icao=${encodeURIComponent(normalized)}`;
+  trackEvent('anac_api_request', {
+    endpoint: '/flight/anac',
+    icao: normalized,
+  });
+
   const response = await fetch(endpoint);
   if (!response.ok) {
+    trackEvent('anac_api_error', {
+      endpoint: '/flight/anac',
+      status: response.status,
+      icao: normalized,
+    });
     throw new Error(`Falha na API ANAC (${response.status})`);
   }
 
   const data = await response.json();
   const rows = Array.isArray(data) ? data : [];
+  trackEvent('anac_api_success', {
+    endpoint: '/flight/anac',
+    icao: normalized,
+    total: rows.length,
+  });
   return rows.length ? rows[0] : null;
 }
 
@@ -314,11 +348,20 @@ function setLoading(isLoading) {
 async function searchByAircraft(rawQuery) {
   if (!rawQuery) {
     statusEl.textContent = 'Digite um HEX ou CALLSIGN para pesquisar.';
+    trackEvent('search_attempt', {
+      query_type: 'vazio',
+      status: 'empty',
+    });
     return false;
   }
 
   const normalizedQuery = rawQuery.toUpperCase();
   const endpoint = `https://api.oiot.com.br/flight/aircraft/?aircraft=${encodeURIComponent(normalizedQuery)}`;
+  trackEvent('search_request', {
+    query_type: getQueryType(normalizedQuery),
+    query_length: normalizedQuery.length,
+    endpoint: '/flight/aircraft',
+  });
 
   setLoading(true);
   statusEl.textContent = 'Consultando API aircraft...';
@@ -326,11 +369,22 @@ async function searchByAircraft(rawQuery) {
   try {
     const response = await fetch(endpoint);
     if (!response.ok) {
+      trackEvent('search_error', {
+        endpoint: '/flight/aircraft',
+        status: response.status,
+        query_type: getQueryType(normalizedQuery),
+      });
       throw new Error(`Falha na API aircraft (${response.status})`);
     }
 
     const data = await response.json();
     const aircraftRows = Array.isArray(data) ? data : [];
+    trackEvent('search_success', {
+      endpoint: '/flight/aircraft',
+      query_type: getQueryType(normalizedQuery),
+      results: aircraftRows.length,
+      query: normalizedQuery,
+    });
     state.allRows = normalizeRows(aircraftRows);
     state.selectedHex = null;
     state.selectedCallsign = null;
@@ -347,6 +401,11 @@ async function searchByAircraft(rawQuery) {
     hexTotalEl.textContent = '0';
     callsignTotalEl.textContent = '0';
     statusEl.textContent = `Erro ao consultar a API: ${error.message}`;
+    trackEvent('search_exception', {
+      endpoint: '/flight/aircraft',
+      query_type: getQueryType(normalizedQuery),
+      error_message: error.message,
+    });
     return false;
   } finally {
     setLoading(false);
@@ -356,6 +415,10 @@ async function searchByAircraft(rawQuery) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const rawQuery = queryInput.value.trim();
+  trackEvent('search_submit', {
+    query_type: getQueryType(rawQuery),
+    source: 'form_submit',
+  });
   await searchByAircraft(rawQuery);
 });
 
@@ -370,6 +433,10 @@ hexBody.addEventListener('click', async (event) => {
     return;
   }
 
+  trackEvent('result_click', {
+    list_type: 'hex',
+    value: hex,
+  });
   queryInput.value = hex;
   await searchByAircraft(hex);
 });
@@ -385,6 +452,10 @@ callsignBody.addEventListener('click', async (event) => {
     return;
   }
 
+  trackEvent('result_click', {
+    list_type: 'callsign',
+    value: callsign,
+  });
   queryInput.value = callsign;
   await searchByAircraft(callsign);
 });
@@ -406,6 +477,12 @@ anacBody.addEventListener('click', async (event) => {
   const hex = selectedHex || fallbackHex;
 
   if (!hex) {
+    trackEvent('anac_modal_open', {
+      source: 'table',
+      icao: '',
+      has_details: false,
+      reason: 'missing_hex',
+    });
     openAnacModal(selected);
     return;
   }
@@ -414,27 +491,51 @@ anacBody.addEventListener('click', async (event) => {
     openAnacModal({ status: 'Carregando detalhes ANAC...', icao: hex });
     const details = await fetchAnacDetailsByIcao(hex);
     if (details) {
+      trackEvent('anac_modal_open', {
+        source: 'table',
+        icao: hex,
+        has_details: true,
+      });
       openAnacModal(details);
       return;
     }
+    trackEvent('anac_modal_open', {
+      source: 'table',
+      icao: hex,
+      has_details: false,
+    });
     openAnacModal({ erro: 'Sem detalhamento ANAC para este ICAO.', icao: hex });
   } catch (error) {
+    trackEvent('anac_modal_open_error', {
+      source: 'table',
+      icao: hex,
+      error_message: error.message,
+    });
     openAnacModal({ erro: error.message, icao: hex });
   }
 });
 
 anacModalClose.addEventListener('click', () => {
+  trackEvent('modal_close', {
+    source: 'button',
+  });
   closeAnacModal();
 });
 
 anacModal.addEventListener('click', (event) => {
   if (event.target === anacModal) {
+    trackEvent('modal_close', {
+      source: 'backdrop',
+    });
     closeAnacModal();
   }
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    trackEvent('modal_close', {
+      source: 'keyboard',
+    });
     closeAnacModal();
   }
 });

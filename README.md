@@ -1,5 +1,7 @@
 # ADS-B Lookup (Single Page)
 
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/gustavocaloi/ADSB-Lookup)
+
 Aplicação web de página única para entusiastas de aviação/ADS-B com `dump1090`, focada em busca de aeronaves por `HEX` ou `CALLSIGN`.
 
 ## Funcionalidades
@@ -31,6 +33,10 @@ Exemplo:
 Exemplo:
 
 `https://api.oiot.com.br/flight/anac/?icao=D8C64B`
+
+### 3) Documentação completa dos endpoints
+
+[Ver documentação da API consumida](docs/swagger.html)
 
 ## Estrutura do projeto
 
